@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'"><title>MagicCam V0.1
+</title><style>*{box-sizing:border-box}body{margin:0;background:#101218;color:#f5f5fa;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto;padding:20px}h1{margin:0;font-size:28px}small,p{color:#adb3c4}canvas{max-height:40svh;width:100%;background:#20232e;border-radius:18px;aspect-ratio:4/3;object-fit:contain}button{background:#292e3c;color:white;border:1px solid #42495d;border-radius:12px;padding:16px;font:600 15px system-ui;min-height:54px;touch-action:manipulation}button:disabled{opacity:.4}button.active{background:#7549cf;border-color:#a78bfa}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.primary{background:#7549cf;width:100%}#status{min-height:45px}video{display:none}.tag{color:#bfa7ff;font-size:12px;letter-spacing:2px}details{line-height:1.6}button.primary:disabled{display:none}@media(max-width:600px){main{padding:10px}main>p:first-of-type{display:none}button{padding:8px}#status{margin:5px 0;min-height:40px}}
+</style>
+</head><body><main><span class="tag">EXPERIMENTAL CAMERA LAB
+</span><h1>MagicCam <small>V0.1
+</small>
+</h1><p>Make the impossible look live.
+</p><video id="video" autoplay playsinline muted>
+</video><canvas id="screen" width="640" height="480">
+</canvas><p id="status" role="status">Start your camera to begin. No footage is uploaded.
+</p><button id="start" class="primary">Start camera
+</button><div class="grid"><button id="capture" disabled>Set empty room (5s)
+</button><button id="vanish" disabled>Disappear
+</button><button id="freeze" disabled>Freeze time
+</button><button id="glitch" disabled>Glitch
+</button><button id="live" disabled>Back to live
+</button><button id="flip" disabled>Switch camera
+</button>
+</div><button id="stop" disabled style="width:100%">Stop camera
+</button><details><summary>How to perform
+</summary><p>Keep the phone stationary. Tap Set empty room and move out of view before the five-second countdown ends. Return to the frame and tap Disappear. Freeze captures the current frame. Glitch distorts the live camera. Back to live resets any effect.
+</p><p>Camera permission requires HTTPS or localhost. Opening a downloaded file directly may not work on Android.
+</p>
+</details>
+</main><script>
+const $=id=>document.getElementById(id),v=$('video'),c=$('screen'),ctx=c.getContext('2d'),status=$('status');let stream=null,mode='live',facing='user',empty=null,frozen=null,raf=0,timer=0,generation=0;const scratch=document.createElement('canvas'),sx=scratch.getContext('2d');
+function say(s){status.textContent=s}
+function snapshot(){const a=document.createElement('canvas');a.width=c.width;a.height=c.height;a.getContext('2d').drawImage(v,0,0,a.width,a.height);return a}
+function controls(on){for(const id of ['capture','freeze','glitch','live','flip','stop'])$(id).disabled=!on;
+$('vanish').disabled=!on||!empty;
+$('start').disabled=on}
+function effect(m){clearInterval(timer);$("capture").disabled=!stream;mode=m;for(const id of ['vanish','freeze','glitch','live'])$(id).classList.toggle('active',id===m)}
+function render(){if(!stream)return;if(v.readyState>=2){ctx.drawImage(mode==='vanish'&&empty?empty:mode==='freeze'&&frozen?frozen:v,0,0,c.width,c.height);if(mode==='glitch'){if(scratch.width!==c.width||scratch.height!==c.height){scratch.width=c.width;scratch.height=c.height}sx.drawImage(c,0,0);for(let i=0;i<12;i++){let y=Math.random()*c.height,h=5+Math.random()*24,dx=(Math.random()-.5)*65;ctx.drawImage(scratch,0,y,c.width,Math.min(h,c.height-y),dx,y,c.width,Math.min(h,c.height-y))}ctx.fillStyle='rgba(120,50,255,.10)';ctx.fillRect(0,0,c.width,c.height)}}raf=requestAnimationFrame(render)}
+function stop(){generation++;cancelAnimationFrame(raf);clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;empty=frozen=null;effect('live');controls(false);ctx.clearRect(0,0,c.width,c.height);say('Camera stopped.')}async function start(){stop();const ticket=generation;
+$('start').disabled=true;try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access requires HTTPS or localhost.');const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});if(ticket!==generation){s.getTracks().forEach(t=>t.stop());return}s.getVideoTracks()[0].onended=()=>{if(stream===s){stop();say("Camera disconnected. Tap Start camera to retry.")}};stream=s;v.srcObject=s;await v.play();if(ticket!==generation)return;c.width=v.videoWidth||640;c.height=v.videoHeight||480;c.style.aspectRatio=c.width+'/'+c.height;controls(true);effect('live');say('Camera live. Choose a trick.');render()}catch(e){if(ticket!==generation)return;stop();say(e.name==="NotAllowedError"?"Allow camera access in site settings, then retry.":"Could not start camera: "+e.message)}}$('start').onclick=start;
+$('stop').onclick=stop;
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start()};
+$('capture').onclick=()=>{clearInterval(timer);effect('live');let n=5;say('Move out of view: '+n);
+$('capture').disabled=true;timer=setInterval(()=>{if(--n>0){say('Move out of view: '+n);return}clearInterval(timer);if(!stream||v.readyState<2){$('capture').disabled=false;say('Camera not ready. Try again.');return}empty=snapshot();
+$('vanish').disabled=false;
+$('capture').disabled=false;say('Empty room captured. Return to the frame.')},1000)};
+$('vanish').onclick=()=>{if(empty){effect('vanish');say('Disappeared. Tap Back to live to return.')}};
+$('freeze').onclick=()=>{if(v.readyState>=2){frozen=snapshot();effect('freeze');say('Time frozen.')}};
+$('glitch').onclick=()=>{effect('glitch');say('Glitch running.')};
+$('live').onclick=()=>{effect('live');say('Back to live.')};v.onresize=()=>{if(stream&&v.videoWidth&&(c.width!==v.videoWidth||c.height!==v.videoHeight)){c.width=v.videoWidth;c.height=v.videoHeight;c.style.aspectRatio=c.width+"/"+c.height;empty=frozen=null;effect("live");controls(true);say("Frame changed. Set the empty room again.")}};window.addEventListener('pagehide' ,stop);
+
+</script>
+</body>
+</html>
