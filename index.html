@@ -1,49 +1,189 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'"><title>MagicCam V0.1
-</title><style>*{box-sizing:border-box}body{margin:0;background:#101218;color:#f5f5fa;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto;padding:20px}h1{margin:0;font-size:28px}small,p{color:#adb3c4}canvas{max-height:40svh;width:100%;background:#20232e;border-radius:18px;aspect-ratio:4/3;object-fit:contain}button{background:#292e3c;color:white;border:1px solid #42495d;border-radius:12px;padding:16px;font:600 15px system-ui;min-height:54px;touch-action:manipulation}button:disabled{opacity:.4}button.active{background:#7549cf;border-color:#a78bfa}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.primary{background:#7549cf;width:100%}#status{min-height:45px}video{display:none}.tag{color:#bfa7ff;font-size:12px;letter-spacing:2px}details{line-height:1.6}button.primary:disabled{display:none}@media(max-width:600px){main{padding:10px}main>p:first-of-type{display:none}button{padding:8px}#status{margin:5px 0;min-height:40px}}
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/; connect-src https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/ https://storage.googleapis.com/mediapipe-models/hand_landmarker/; worker-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>MagicCam · 0.2</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:580px;padding:14px;background:#101117;color:#faf9ff;font:16px/1.42 system-ui}header,nav{display:flex;align-items:center;gap:8px}header{justify-content:space-between;margin-bottom:12px}strong{font-size:24px;letter-spacing:-1px}small{color:#bcbaca}header small{letter-spacing:2px;color:#94efca}section{position:relative;background:radial-gradient(ellipse at top,#41316b,#191925 85%);border-radius:20px;overflow:hidden;display:grid;place-items:center}canvas{display:block;max-width:100%;height:43svh;width:auto;object-fit:contain;touch-action:none}article{position:absolute;text-align:center;padding:18px}h1{font-size:30px;line-height:1.1;letter-spacing:-1px}button,select{font:600 15px system-ui;color:inherit;background:#252631;border:1px solid #41414e;border-radius:13px;padding:10px 6px;min-height:47px;flex:1;touch-action:manipulation}button:disabled{opacity:.45}.mint{background:#9ef6d2;color:#10251e}button[aria-pressed=true]{background:#c7b3ff;color:#201633}fieldset{border:0;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#msg{min-height:44px;margin:9px 0;color:#ded9ef;font-size:15px}summary{padding:12px 0}#bar{margin-top:8px}#badge{position:absolute;top:8px;left:8px;background:#12121dcc;padding:4px 9px;border-radius:20px;pointer-events:none;color:white}article button{padding:12px}details{color:#ddd9ed}select{max-width:48%}
 </style>
-</head><body><main><span class="tag">EXPERIMENTAL CAMERA LAB
-</span><h1>MagicCam <small>V0.1
-</small>
-</h1><p>Make the impossible look live.
-</p><video id="video" autoplay playsinline muted>
-</video><canvas id="screen" width="640" height="480">
-</canvas><p id="status" role="status">Start your camera to begin. No footage is uploaded.
-</p><button id="start" class="primary">Start camera
-</button><div class="grid"><button id="capture" disabled>Set empty room (5s)
-</button><button id="vanish" disabled>Disappear
-</button><button id="freeze" disabled>Freeze time
-</button><button id="glitch" disabled>Glitch
-</button><button id="live" disabled>Back to live
-</button><button id="flip" disabled>Switch camera
-</button>
-</div><button id="stop" disabled style="width:100%">Stop camera
-</button><details><summary>How to perform
-</summary><p>Keep the phone stationary. Tap Set empty room and move out of view before the five-second countdown ends. Return to the frame and tap Disappear. Freeze captures the current frame. Glitch distorts the live camera. Back to live resets any effect.
-</p><p>Camera permission requires HTTPS or localhost. Opening a downloaded file directly may not work on Android.
-</p>
-</details>
-</main><script>
-const $=id=>document.getElementById(id),v=$('video'),c=$('screen'),ctx=c.getContext('2d'),status=$('status');let stream=null,mode='live',facing='user',empty=null,frozen=null,raf=0,timer=0,generation=0;const scratch=document.createElement('canvas'),sx=scratch.getContext('2d');
-function say(s){status.textContent=s}
-function snapshot(){const a=document.createElement('canvas');a.width=c.width;a.height=c.height;a.getContext('2d').drawImage(v,0,0,a.width,a.height);return a}
-function controls(on){for(const id of ['capture','freeze','glitch','live','flip','stop'])$(id).disabled=!on;
-$('vanish').disabled=!on||!empty;
-$('start').disabled=on}
-function effect(m){clearInterval(timer);$("capture").disabled=!stream;mode=m;for(const id of ['vanish','freeze','glitch','live'])$(id).classList.toggle('active',id===m)}
-function render(){if(!stream)return;if(v.readyState>=2){ctx.drawImage(mode==='vanish'&&empty?empty:mode==='freeze'&&frozen?frozen:v,0,0,c.width,c.height);if(mode==='glitch'){if(scratch.width!==c.width||scratch.height!==c.height){scratch.width=c.width;scratch.height=c.height}sx.drawImage(c,0,0);for(let i=0;i<12;i++){let y=Math.random()*c.height,h=5+Math.random()*24,dx=(Math.random()-.5)*65;ctx.drawImage(scratch,0,y,c.width,Math.min(h,c.height-y),dx,y,c.width,Math.min(h,c.height-y))}ctx.fillStyle='rgba(120,50,255,.10)';ctx.fillRect(0,0,c.width,c.height)}}raf=requestAnimationFrame(render)}
-function stop(){generation++;cancelAnimationFrame(raf);clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;empty=frozen=null;effect('live');controls(false);ctx.clearRect(0,0,c.width,c.height);say('Camera stopped.')}async function start(){stop();const ticket=generation;
-$('start').disabled=true;try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access requires HTTPS or localhost.');const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});if(ticket!==generation){s.getTracks().forEach(t=>t.stop());return}s.getVideoTracks()[0].onended=()=>{if(stream===s){stop();say("Camera disconnected. Tap Start camera to retry.")}};stream=s;v.srcObject=s;await v.play();if(ticket!==generation)return;c.width=v.videoWidth||640;c.height=v.videoHeight||480;c.style.aspectRatio=c.width+'/'+c.height;controls(true);effect('live');say('Camera live. Choose a trick.');render()}catch(e){if(ticket!==generation)return;stop();say(e.name==="NotAllowedError"?"Allow camera access in site settings, then retry.":"Could not start camera: "+e.message)}}$('start').onclick=start;
-$('stop').onclick=stop;
-$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start()};
-$('capture').onclick=()=>{clearInterval(timer);effect('live');let n=5;say('Move out of view: '+n);
-$('capture').disabled=true;timer=setInterval(()=>{if(--n>0){say('Move out of view: '+n);return}clearInterval(timer);if(!stream||v.readyState<2){$('capture').disabled=false;say('Camera not ready. Try again.');return}empty=snapshot();
-$('vanish').disabled=false;
-$('capture').disabled=false;say('Empty room captured. Return to the frame.')},1000)};
-$('vanish').onclick=()=>{if(empty){effect('vanish');say('Disappeared. Tap Back to live to return.')}};
-$('freeze').onclick=()=>{if(v.readyState>=2){frozen=snapshot();effect('freeze');say('Time frozen.')}};
-$('glitch').onclick=()=>{effect('glitch');say('Glitch running.')};
-$('live').onclick=()=>{effect('live');say('Back to live.')};v.onresize=()=>{if(stream&&v.videoWidth&&(c.width!==v.videoWidth||c.height!==v.videoHeight)){c.width=v.videoWidth;c.height=v.videoHeight;c.style.aspectRatio=c.width+"/"+c.height;empty=frozen=null;effect("live");controls(true);say("Frame changed. Set the empty room again.")}};window.addEventListener('pagehide' ,stop);
-
-</script>
-</body>
-</html>
+<main><header><strong>MagicCam</strong><small>PREVIEW / 02</small></header>
+<section><canvas id="stage" width="480" height="600" aria-label="Effect preview. Drag to pull a frozen photograph."></canvas><article id="intro"><h1>Pull a photo<br>out of live video.</h1><p>Freeze the frame. Pinch it. Lift it away.</p><button class="mint" id="start">Start camera</button> <button id="demo">Try a demo</button></article><small id="badge" hidden></small></section>
+<p id="msg" role="status">Your footage stays on this device. No microphone or recording.</p>
+<nav><button id="live" class="mint" disabled>Back to live</button><button id="hands" disabled>Enable hands</button></nav>
+<fieldset disabled id="tools"><button id="grab">Grab photo</button><button id="freeze">Freeze</button><button id="glitch">Glitch</button><button id="room">Set room · 5s</button><button id="vanish">Disappear</button><button id="clone">Clone · 3s</button></fieldset>
+<nav><select id="cue" aria-label="Pinch action"><option value="grab">Pinch · Grab</option><option value="freeze">Pinch · Freeze</option><option value="glitch">Pinch · Glitch</option><option value="vanish">Pinch · Vanish</option></select><button id="flip" disabled>Flip</button><button id="end" disabled>Stop</button></nav>
+<p><small id="tracking">Optional hands download Google MediaPipe software and a model. Detection runs here. Touch works independently.</small></p>
+<details><summary>How to rehearse each trick</summary>
+<p><b>Grab.</b> Prop up your phone. Enable hands, show one hand, then pinch thumb and index finger near the top centre. Move slowly while pinching. Open to drop. For a stronger reveal tap Freeze first, change pose, then pinch. Alternatively drag across the picture with your finger.</p>
+<p><b>Hands.</b> Choose a pinch action above. Pinch again to undo Freeze, Glitch or Disappear. Spread thumb and finger clearly between cues. Back to live cancels any trick or countdown.</p>
+<p><b>Disappear.</b> Keep lighting steady. Set room, step away for five seconds, return and tap Disappear. A brief distortion hides the cut to a still room. Recapture after moving the phone.</p>
+<p><b>Clone.</b> Stand entirely on the left of the preview before the countdown finishes. Move to the right. Your left copy stays still. Avoid crossing the centre seam.</p>
+<p><b>Demo.</b> Practise timing with moving shapes. Hands require a real camera. Stop clears captured frames. Glitch contains rapid movement.</p></details></main>
+<video hidden muted playsinline></video>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),c=$('stage'),g=c.getContext('2d'),v=document.querySelector('video'),say=s=>$('msg').textContent=s
+const surface=()=>document.createElement('canvas'),raw=surface(),r=raw.getContext('2d'),mask=surface(),m=mask.getContext('2d')
+const clamp=x=>Math.max(0,Math.min(1,x)),now=()=>performance.now()
+let stream,session=0,demo=false,front=true,raf,W,H,mode,photo,room,target,card,deadline,job,begin,mirror,drag=false
+let model,enabled=false,closed=false,count=0,last=0,seen=0,point,loading=false
+function snap(source=raw){
+ const a=surface();a.width=W;a.height=H;a.getContext('2d').drawImage(source,0,0);return a
+}
+function setMode(name,message){
+ mode=name;begin=now();job=null;drag=false;card=null;photo=null
+ $('badge').textContent=name.toUpperCase()
+ for(const id of ['grab','freeze','glitch','vanish','clone'])$(id).setAttribute('aria-pressed',String(name===id))
+ say(message)
+}
+function live(){setMode('live','Drag the picture or pinch with hands enabled. Freeze first for a surprise reveal.')}
+function size(w,h){
+ W=c.width=raw.width=mask.width=w;H=c.height=raw.height=mask.height=h
+ c.style.width='min(100%, '+43*w/h+'svh)';c.style.height='auto'
+ mirror=front;room=null;target=null;live()
+}
+function controls(on){
+ $('intro').hidden=on;$('badge').hidden=!on
+ for(const id of ['live','tools','end'])$(id).disabled=!on
+ $('flip').disabled=$('hands').disabled=!on||demo
+}
+function resetHands(){
+ enabled=closed=false;count=0;point=null;$('hands').textContent='Enable hands';$('hands').setAttribute('aria-pressed','false')
+}
+function stopAll(){
+ session++;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;demo=false
+ resetHands();model?.close();model=null;controls(false);size(480,600)
+ $('tracking').textContent='Optional hands download MediaPipe software and a model. Camera processing stays on this device.'
+ say('Camera off. Captured frames cleared.')
+}
+async function start(fake){
+ stopAll();const ticket=session;demo=fake
+ try{
+ if(!fake){
+ say('Waiting for camera access…')
+ const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:960},height:{ideal:720}}})
+ if(ticket!==session){s.getTracks().forEach(t=>t.stop());return}
+ stream=s;v.srcObject=s;s.getVideoTracks()[0].onended=()=>{if(ticket===session)stopAll()}
+ await v.play();if(ticket!==session)return
+ }
+ size(fake?480:v.videoWidth,fake?600:v.videoHeight);controls(true);frame(now())
+ }catch(e){if(ticket===session){stopAll();say(e.name==='NotAllowedError'?'Allow camera access in site settings and retry, or try the demo.':'Camera unavailable. Check the camera or try the demo.')}}
+}
+function action(id){
+ if(id==='live'||(mode===id&&id!=='grab'))return live()
+ if(id==='room'||id==='clone'){
+ live();job=id;deadline=now()+(id==='room'?5000:3000);return
+ }
+ if(id==='vanish'&&!room){say('Tap Set room first and step out of view.');return}
+ const still=mode==='freeze'?photo:snap()
+ if(id==='grab'){setMode(id,'Drag anywhere or pinch to lift the frozen frame. Release to drop.');photo=still}
+ if(id==='freeze'){setMode(id,'Frozen. Change pose, then drag or pinch to pull the picture away.');photo=still}
+ if(id==='glitch')setMode(id,'Signal breaking up. Tap Back to live for a clean cut.')
+ if(id==='vanish'){setMode(id,'Room held. Return to position before going live.');photo=room}
+}
+function lift(x,y){
+ const still=['freeze','grab'].includes(mode)?photo:snap()
+ setMode('grab','Move the picture. Release to drop it.')
+ photo=still;target={x,y};card={x,y,ax:x,ay:y,born:now(),drop:null,tilt:0}
+}
+function release(){if(card&&card.drop===null)card.drop=now()}
+function drawCard(t){
+ const a=card,d=a.drop===null?0:Math.max(0,(t-a.drop)/420)
+ if(d>=1){live();return}
+ const k=1-Math.pow(1-clamp((t-a.born)/360),3),s=1-.59*k
+ a.tilt+=(Math.max(-.22,Math.min(.22,(target.x-a.x)*1.7))+.045-a.tilt)*.2
+ a.x+=(target.x-a.x)*.46;a.y+=(target.y-a.y)*.46
+ g.save();g.translate(a.x*W,(a.y+1.7*d*d)*H);g.rotate(a.tilt*k+d*.55);g.scale(s,s)
+ g.translate(-a.ax*W,-a.ay*H)
+ const p=W*.027*k
+ g.shadowColor='#0009';g.shadowBlur=W*.06*k;g.shadowOffsetY=W*.05*k
+ g.fillStyle='#fffaf0';g.fillRect(-p,-p,W+2*p,H+4*p);g.shadowColor='transparent';g.drawImage(photo,0,0)
+ const sheen=g.createLinearGradient(0,0,W,H);sheen.addColorStop(0,'#ffffff30');sheen.addColorStop(.55,'#ffffff00');g.fillStyle=sheen;g.fillRect(0,0,W,H);g.restore()
+}
+function distort(t){
+ const beat=Math.floor(t/85),power=.22+.78*Math.pow(Math.sin(beat*.31),6)
+ for(let i=1;i<18;i++){
+ const y=Math.floor(H*(.5+.49*Math.sin(beat*13+i*72))),h=Math.min(H-y,2+H*.06*(i%4)/3)
+ const dx=W*power*.14*Math.sin(i*beat+2)
+ g.drawImage(c,0,y,W,h,dx,y,W,h)
+ g.fillStyle=i%2?'#10e8ee35':'#ff228840';g.fillRect(0,y,W,2)
+ }
+ g.fillStyle='#0002';for(let y=0;y<H;y+=5)g.fillRect(0,y,W,1)
+}
+function source(t){
+ if(demo){
+ r.fillStyle='#292448';r.fillRect(0,0,W,H)
+ for(let i=0;i<2;i++){r.fillStyle=i?'#b69afa':'#98f5ce';r.beginPath();r.arc(W*(.25+i*.5),H*(.5+.25*Math.sin(t/630+i*2)),W*.17,0,7);r.fill()}
+ return
+ }
+ if(v.videoWidth!==W||v.videoHeight!==H)size(v.videoWidth,v.videoHeight)
+ r.save();if(mirror){r.translate(W,0);r.scale(-1,1)}r.drawImage(v,0,0,W,H);r.restore()
+}
+function frame(t){
+ raf=requestAnimationFrame(frame)
+ if(!demo&&(!stream||v.readyState<2))return
+ source(t)
+ if(job){
+ const left=Math.ceil((deadline-t)/1000)
+ if(left>0)say((job==='room'?'Step out of view · ':'Pose on the left · ')+left)
+ else if(job==='room'){room=snap();job=null;say('Room saved. Step back in and choose Disappear.')}
+ else{setMode('clone','Move right. Keep both copies clear of the middle.');photo=snap()
+ m.clearRect(0,0,W,H);m.drawImage(photo,0,0);m.globalCompositeOperation='destination-in'
+ const fade=m.createLinearGradient(W*.47,0,W*.53,0);fade.addColorStop(0,'black');fade.addColorStop(1,'transparent');m.fillStyle=fade;m.fillRect(0,0,W,H);m.globalCompositeOperation='source-over'}
+ }
+ if(enabled&&t-last>80){last=t;track(t)}
+ g.drawImage(raw,0,0)
+ if(card){drawCard(t);if(card&&closed&&point&&!drag&&card.drop===null){g.save();g.beginPath();g.arc(point.thumb.x*W,point.thumb.y*H,point.radius,0,7);g.clip();g.drawImage(raw,0,0);g.restore()}}
+ else if(mode==='clone')g.drawImage(mask,0,0)
+ else if(photo){g.globalAlpha=mode==='vanish'?clamp((t-begin)/140):1;g.drawImage(photo,0,0);g.globalAlpha=1}
+ if(mode==='glitch'||(mode==='vanish'&&t-begin<185))distort(t)
+}
+const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+async function hands(){
+ if(enabled){release();resetHands();$('tracking').textContent='Hands paused. Touch controls remain active.';return}
+ if(loading)return
+ const ticket=session;loading=true;$('tracking').textContent='Loading hand tracking… Touch still works.'
+ try{
+ if(!model){
+ const {FilesetResolver,HandLandmarker}=await import(base+'/vision_bundle.mjs')
+ const files=await FilesetResolver.forVisionTasks(base+'/wasm')
+ const next=await HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:1})
+ if(ticket!==session){next.close();return}model=next
+ }
+ enabled=true;$('hands').textContent='Pause hands';$('hands').setAttribute('aria-pressed','true')
+ $('tracking').textContent='Show one hand to the camera.'
+ }catch{if(ticket===session)$('tracking').textContent='Hands could not load. Check your connection and retry, or drag by touch.'}
+ finally{loading=false}
+}
+function gesture(p,t){
+ if(drag||job)return
+ if(!p){
+ if(t-seen>340){if(closed)release();closed=false;count=0;point=null;$('tracking').textContent='Looking for one hand…'}
+ return
+ }
+ seen=t
+ const dist=(a,b)=>Math.hypot((p[a].x-p[b].x)*W,(p[a].y-p[b].y)*H)
+ const ratio=dist(4,8)/Math.max(1,dist(5,17))
+ point={x:(p[4].x+p[8].x)/2,y:(p[4].y+p[8].y)/2,thumb:p[4],radius:dist(5,17)*.14}
+ if(closed){
+ if(ratio>.57){release();closed=false;count=0}
+ else if(card)target=point
+ }else{
+ count=ratio<.32?count+1:0
+ if(count>=2){closed=true;const id=$('cue').value;if(id==='grab')lift(point.x,point.y);else action(id)}
+ }
+ $('tracking').textContent=closed?'Pinch detected. Open your fingers to release.':'Hand found. Pinch thumb and index finger.'
+}
+function track(t){
+ try{gesture(model.detectForVideo(raw,t).landmarks[0],t)}
+ catch{release();resetHands();$('tracking').textContent='Tracking interrupted. Retry or use touch.'}
+}
+function pos(e){const b=c.getBoundingClientRect();return{x:clamp((e.clientX-b.left)/b.width),y:clamp((e.clientY-b.top)/b.height)}}
+c.onpointerdown=e=>{if(!(stream||demo)||!e.isPrimary)return;c.setPointerCapture(e.pointerId);const p=pos(e);lift(p.x,p.y);drag=true}
+c.onpointermove=e=>{if(drag&&e.isPrimary)target=pos(e)}
+c.onlostpointercapture=e=>{if(drag&&e.isPrimary){drag=false;release()}}
+$('start').onclick=()=>start(false);$('demo').onclick=()=>start(true)
+$('end').onclick=stopAll;$('flip').onclick=()=>{front=!front;start(false)}
+$('hands').onclick=hands
+for(const id of ['grab','freeze','glitch','room','vanish','clone','live'])$(id).onclick=()=>action(id)
+window.addEventListener('pagehide',stopAll)
+</script></html>
