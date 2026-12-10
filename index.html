@@ -3,7 +3,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/; connect-src https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/ https://storage.googleapis.com/mediapipe-models/hand_landmarker/; worker-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>MagicCam · Studio 0.3</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:640px;padding:16px;background:#111319;color:#f6f6ff;font:16px/1.45 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:16px}strong{font-size:24px;letter-spacing:-1px}small{color:#bdc4d4;font-size:14px}header small,h3{color:#a4f3cc;letter-spacing:2px;font-size:12px;text-transform:uppercase}h1{font-size:clamp(26px,6vw,39px);line-height:1.1;letter-spacing:-1px}h2{font-size:21px;margin:6px 0}button,select{background:#242832;border:1px solid #434957;color:inherit;font:600 15px system-ui;min-height:46px;border-radius:12px;padding:10px 13px;touch-action:manipulation;max-width:100%}button:disabled{opacity:.5}button:focus-visible,select:focus-visible{outline:3px solid #ffca67}.go{background:#a4f3cc;color:#10241b}nav button{flex:auto}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}.tiles button{text-align:left;padding:17px;font-size:18px;background:linear-gradient(125deg,#282c38,#1d202a)}.tiles button:first-child{background:linear-gradient(125deg,#473c74,#272438)}.tiles small{display:block;font-weight:400;margin-top:6px}#view{position:relative;width:fit-content;margin:auto}canvas{display:block;max-width:100%;touch-action:none;border-radius:14px}#guide{position:absolute;inset:0;pointer-events:none}#mark,#dot{position:absolute;border:2px dashed #ffe199;border-radius:100%;transform:translate(-50%,-50%)}#dot{width:16px;height:16px;background:#92ffc6;border:2px solid black}#split{position:absolute;inset:0 50% 0 0;border-right:2px dashed white;background:#aa92ff17;padding:8px;text-shadow:0 1px 4px black}#hint{color:#b2f4d6;margin:9px 0;min-height:45px}#settings{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}label{display:grid;gap:4px;font-size:13px;color:#d4d8e6}details{margin:12px 0}summary{padding:10px 0}#alert{color:#ffdf97}body.show{max-width:none;background:black;padding:0;overflow:hidden}.show header,.show .lesson,.show #guide{display:none!important}.show #view{height:100dvh;width:100vw;display:grid;place-items:center}.show canvas{border-radius:0;max-height:100dvh;width:min(100vw,var(--full))!important;height:auto;max-width:100vw;object-fit:contain}.show #buttons{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));right:10px;opacity:.55}.show #buttons button{background:#15171ecc;color:white;padding:8px}.show #buttons:focus-within{opacity:1}[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:auto;max-width:640px;padding:16px;background:#111319;color:#f6f6ff;font:16px/1.45 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:16px}strong{font-size:24px;letter-spacing:-1px}small{color:#bdc4d4;font-size:14px}header small,h3{color:#a4f3cc;letter-spacing:2px;font-size:12px;text-transform:uppercase}h1{font-size:clamp(26px,6vw,39px);line-height:1.1;letter-spacing:-1px}h2{font-size:21px;margin:6px 0}button,select{background:#242832;border:1px solid #434957;color:inherit;font:600 15px system-ui;min-height:46px;border-radius:12px;padding:10px 13px;touch-action:manipulation;max-width:100%}button:disabled{opacity:.5}button:focus-visible,select:focus-visible{outline:3px solid #ffca67}.go{background:#a4f3cc;color:#10241b}nav button{flex:auto}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}.tiles button{text-align:left;padding:17px;font-size:18px;background:linear-gradient(125deg,#282c38,#1d202a)}.tiles button:first-child{background:linear-gradient(125deg,#473c74,#272438)}.tiles small{display:block;font-weight:400;margin-top:6px}#view{position:relative;width:fit-content;margin:auto}canvas{display:block;max-width:100%;touch-action:none;border-radius:14px}#guide{position:absolute;inset:0;pointer-events:none}#mark,#dot{position:absolute;border:2px dashed #ffe199;border-radius:100%;transform:translate(-50%,-50%)}#dot{width:16px;height:16px;background:#92ffc6;border:2px solid black}#split{position:absolute;inset:0 50% 0 0;border-right:2px dashed white;background:#aa92ff17;padding:8px;text-shadow:0 1px 4px black}#hint{color:#b2f4d6;margin:9px 0;min-height:45px}#settings{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}label{display:grid;gap:4px;font-size:13px;color:#d4d8e6}details{margin:12px 0}summary{padding:10px 0}#alert{color:#ffdf97}body.show{max-width:none;background:black;padding:0;overflow:hidden}.show header,.show #alert,.show .lesson,.show #guide{display:none!important}.show #view{height:100dvh;width:100vw;display:grid;place-items:center}.show canvas{border-radius:0;max-height:100dvh;width:min(100vw,var(--full))!important;height:auto;max-width:100vw;object-fit:contain}.show #buttons{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));right:10px;opacity:.55}.show #buttons button{background:#15171ecc;color:white;padding:8px}.show #buttons:focus-within{opacity:1}[hidden]{display:none!important}
 </style>
 <main><header><strong>MagicCam</strong><small>Studio / 03</small></header>
 <section id="library"><h1>What will you make<br>them believe?</h1><p>Choose a routine to rehearse or practise one trick.</p><h3>Routines</h3><div class="tiles" id="routines"></div><h3>Single tricks</h3><div class="tiles" id="singles"></div></section>
@@ -32,7 +32,7 @@ const surface=(w=1,h=1)=>Object.assign(document.createElement('canvas'),{width:w
 const raw=surface(),r=raw.getContext('2d'),small=surface(),sc=small.getContext('2d'),layer=surface(),lg=layer.getContext('2d')
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),put=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s}
 const book={
- breaking:['Breaking Reality','Freeze mid-sentence, pull the picture free and throw it away.','Start while moving. Pause for the freeze. Change pose behind it. Pinch near the top edge, move sideways, turn your wrist and let go. Or drag the screen. Auto pull performs the reveal for you.'],
+ breaking:['Breaking Reality','Freeze mid-sentence, pull the picture free and throw it away.','With tracking off, the picture pulls itself free after two seconds. With tracking on, start while moving. Pause for the freeze. Change pose behind it. Pinch near the top edge, move sideways, turn your wrist and let go. Or drag the screen. Auto pull performs the reveal for you.'],
  act:['The Vanishing Act','A frozen moment breaks up. You vanish, then return. Needs an empty room.','Fix the phone in place. Capture the room, return and start. Hold your pose through the first second. Change pose while invisible. You return after about four seconds.'],
  twin:['My Evil Twin','Record a moving double, answer it, then dismiss it.','Record a short wave on the left. Finish where you started for a smooth loop. Move right, start and wave back. Your twin fades after eight seconds.'],
  tech:['Technical Difficulties','A failing picture stalls twice before you disappear. Needs an empty room.','Capture the room first. Talk and move as the picture sticks. Stop moving during the disappearance and surprise them when you return.'],
@@ -85,7 +85,7 @@ function size(w,h){
 function stop(){
  epoch++;cancelAnimationFrame(raf);stream?.getTracks().forEach(x=>x.stop());stream=null;v.srcObject=null;demo=false
  if(show)perform(false)
- model?.close();model=null;enabled=false;delay=frames=fps=last=0;lastVideo=-1
+ try{model?.close()}catch{}model=null;enabled=false;delay=frames=fps=last=0;lastVideo=-1
  $('cue').value='none';cueChanged();size(480,600);$('active').hidden=true;$('open').hidden=false
  put('hands','Enable tracking');put('feedback','');put('stats','');put('alert','')
 }
@@ -183,27 +183,28 @@ function glitch(t){
 }
 function blend(src,opacity=1){g.globalAlpha=clamp(opacity);g.drawImage(src,0,0,W,H);g.globalAlpha=1}
 function double(t,alpha){
- const a=clips[Math.floor(t/100)%clips.length]
+ const phase=t%3000
+ const a=clips.slice().reverse().find(x=>x.at<=phase)||clips[0]
  lg.clearRect(0,0,W,H);lg.drawImage(a,0,0,W*.54,H)
  lg.globalCompositeOperation='destination-in'
  const grad=lg.createLinearGradient(.46*W,0,.54*W,0);grad.addColorStop(0,'black');grad.addColorStop(1,'transparent')
  lg.fillStyle=grad;lg.fillRect(0,0,W,H);lg.globalCompositeOperation='source-over';blend(layer,alpha)
 }
-let playAt=0,autoAt=0
+let playAt=0,autoAt=0,cpuPixels=false
 function render(t){
- const age=Math.max(0,t-since),left=n=>Math.ceil((n-age)/1000)
+ const age=Math.max(0,Math.round(t-since)),left=n=>Math.ceil((n-age)/1000)
  g.drawImage(raw,0,0)
  switch(state){
  case 'timer':if(age>=3000){reset();fire(t)}else put('hint','Starting in '+left(3000));break
  case 'room':if(age>=5000){room=snap();reset('Room saved. Return to your mark. Check the edges below.')}else put('hint','Step out of view · '+left(5000));break
  case 'pose':if(age>=3000)change('record','Wave on the left.',t);else put('hint','Stand left · recording in '+left(3000));break
  case 'record':{
- if(pending.length<30&&age>=pending.length*100){
+ if(pending.length<30&&age<3000&&age>=pending.length*100){
  const a=surface(Math.max(1,Math.round(320*W/H*.54)),320)
- a.getContext('2d').drawImage(raw,0,0,W*.54,H,0,0,a.width,a.height);pending.push(a)
+ a.getContext('2d').drawImage(raw,0,0,W*.54,H,0,0,a.width,a.height);a.at=age;pending.push(a)
  }
  put('hint','Recording left · '+left(3000))
- if(age>=3000){clips=pending;reset('Move right. Start playback when ready.')}
+ if(age>=3000){clips=pending;reset(clips.length?'Move right. Start playback when ready. '+clips.length+' frames captured.'+(clips.length<18?' Low frame rate. Retry with tracking paused.':''):'Too few frames. Keep this tab visible and retry.')}
  break}
  case 'idle':
  if(room&&!show&&$('align').checked)blend(room,.36)
@@ -242,10 +243,12 @@ async function hands(){
  const next=await HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:1})
  if(ticket!==epoch){next.close();return}model=next
  }
- sc.drawImage(raw,0,0,small.width,small.height);model.detectForVideo(small,now())
+ sc.drawImage(raw,0,0,small.width,small.height)
+ cpuPixels=false
+ try{model.detectForVideo(small,now())}catch{cpuPixels=true;model.detectForVideo(sc.getImageData(0,0,small.width,small.height),now()+1)}
  enabled=true;put('hands','Pause tracking');cueChanged()
  put('feedback',demo?'Model loaded and ran on shapes. Use the camera for gestures.':'Tracking ready. Choose and arm a cue, or start a photo trick to pinch.')
- }catch(e){if(ticket===epoch){model?.close();model=null;put('feedback','Could not initialise tracking. Retry online or use touch and timing.')}}
+ }catch(e){if(ticket===epoch){try{model?.close()}catch{}model=null;put('feedback','Tracking unavailable. Try Chrome with graphics support or use touch and timing. '+String(e.message||e).slice(0,125))}}
  finally{loading=false}
 }
 function cueChanged(){
@@ -308,13 +311,13 @@ function frame(t){
  last=t;lastVideo=v.currentTime
  try{
  const begin=now();sc.drawImage(raw,0,0,small.width,small.height)
- const result=model.detectForVideo(small,begin);delay=now()-begin
+ const result=model.detectForVideo(cpuPixels?sc.getImageData(0,0,small.width,small.height):small,begin);delay=now()-begin
  gesture(result.landmarks[0],t)
- }catch{enabled=armed=false;release();gate();put('hands','Enable tracking');put('feedback','Tracking stopped. Retry or use touch.')}
+ }catch{enabled=armed=false;release();gate();put('hands','Enable tracking');$('arm').disabled=true;put('arm','Arm once');put('feedback','Tracking stopped. Retry or use touch.')}
  }
  render(t);frames++
  if(t-stamp>=1000){fps=Math.round(frames*1000/(t-stamp));frames=0;stamp=t
- put('stats',fps+' render frames/s · '+(need&&delay?delay.toFixed(1)+' ms last hand inference':'Tracking idle'))}
+ put('stats',fps+' render frames/s'+(fps<12?' (low)':'')+' · '+(need&&delay?delay.toFixed(1)+' ms last hand inference':'Tracking idle'))}
 }
 function position(e){const b=c.getBoundingClientRect();return{x:clamp((e.clientX-b.left)/b.width),y:clamp((e.clientY-b.top)/b.height)}}
 c.onpointerdown=e=>{
