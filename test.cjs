@@ -29,6 +29,10 @@ for(const cue of ['nose','chin']){
 }
 choose('grab');fire();p[8].x=.9;gesture(p,900);p[8].x=.5;gesture(p,940);eq(state,'moving')
 p[8].x=p[4].x=.6;gesture(p,990);eq(card.x,.6);gesture(null,1300);eq(card.drop,1300);render(1900);eq(state,'idle')
+choose('twin');prepare();render(since+3100);const startTime=since
+for(const offset of [0,901,1950,3000])render(startTime+offset)
+eq(clips.length,3);eq(clips[1].at,901);fire();render(since+1000);reset()
+choose('freeze');reset();$('cue').value='pinch';arm();p[8].x=.95;gesture(p,2200);p[8].x=.6;gesture(p,2300);gesture(p,2400);eq(state,'frozen');reset()
 perform(true);eq(show,true);stop();eq(show,false);eq(active(),false);eq(clips.length,0);eq(room,null)
 console.log(n+' assertions passed')
 `)
