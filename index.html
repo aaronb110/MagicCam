@@ -1,189 +1,343 @@
 <!doctype html>
 <html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/; connect-src https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/ https://storage.googleapis.com/mediapipe-models/hand_landmarker/; worker-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>MagicCam · 0.2</title>
+<title>MagicCam · Studio 0.3</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:580px;padding:14px;background:#101117;color:#faf9ff;font:16px/1.42 system-ui}header,nav{display:flex;align-items:center;gap:8px}header{justify-content:space-between;margin-bottom:12px}strong{font-size:24px;letter-spacing:-1px}small{color:#bcbaca}header small{letter-spacing:2px;color:#94efca}section{position:relative;background:radial-gradient(ellipse at top,#41316b,#191925 85%);border-radius:20px;overflow:hidden;display:grid;place-items:center}canvas{display:block;max-width:100%;height:43svh;width:auto;object-fit:contain;touch-action:none}article{position:absolute;text-align:center;padding:18px}h1{font-size:30px;line-height:1.1;letter-spacing:-1px}button,select{font:600 15px system-ui;color:inherit;background:#252631;border:1px solid #41414e;border-radius:13px;padding:10px 6px;min-height:47px;flex:1;touch-action:manipulation}button:disabled{opacity:.45}.mint{background:#9ef6d2;color:#10251e}button[aria-pressed=true]{background:#c7b3ff;color:#201633}fieldset{border:0;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#msg{min-height:44px;margin:9px 0;color:#ded9ef;font-size:15px}summary{padding:12px 0}#bar{margin-top:8px}#badge{position:absolute;top:8px;left:8px;background:#12121dcc;padding:4px 9px;border-radius:20px;pointer-events:none;color:white}article button{padding:12px}details{color:#ddd9ed}select{max-width:48%}
+*{box-sizing:border-box}body{margin:auto;max-width:640px;padding:16px;background:#111319;color:#f6f6ff;font:16px/1.45 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:16px}strong{font-size:24px;letter-spacing:-1px}small{color:#bdc4d4;font-size:14px}header small,h3{color:#a4f3cc;letter-spacing:2px;font-size:12px;text-transform:uppercase}h1{font-size:clamp(26px,6vw,39px);line-height:1.1;letter-spacing:-1px}h2{font-size:21px;margin:6px 0}button,select{background:#242832;border:1px solid #434957;color:inherit;font:600 15px system-ui;min-height:46px;border-radius:12px;padding:10px 13px;touch-action:manipulation;max-width:100%}button:disabled{opacity:.5}button:focus-visible,select:focus-visible{outline:3px solid #ffca67}.go{background:#a4f3cc;color:#10241b}nav button{flex:auto}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}.tiles button{text-align:left;padding:17px;font-size:18px;background:linear-gradient(125deg,#282c38,#1d202a)}.tiles button:first-child{background:linear-gradient(125deg,#473c74,#272438)}.tiles small{display:block;font-weight:400;margin-top:6px}#view{position:relative;width:fit-content;margin:auto}canvas{display:block;max-width:100%;touch-action:none;border-radius:14px}#guide{position:absolute;inset:0;pointer-events:none}#mark,#dot{position:absolute;border:2px dashed #ffe199;border-radius:100%;transform:translate(-50%,-50%)}#dot{width:16px;height:16px;background:#92ffc6;border:2px solid black}#split{position:absolute;inset:0 50% 0 0;border-right:2px dashed white;background:#aa92ff17;padding:8px;text-shadow:0 1px 4px black}#hint{color:#b2f4d6;margin:9px 0;min-height:45px}#settings{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}label{display:grid;gap:4px;font-size:13px;color:#d4d8e6}details{margin:12px 0}summary{padding:10px 0}#alert{color:#ffdf97}body.show{max-width:none;background:black;padding:0;overflow:hidden}.show header,.show .lesson,.show #guide{display:none!important}.show #view{height:100dvh;width:100vw;display:grid;place-items:center}.show canvas{border-radius:0;max-height:100dvh;width:min(100vw,var(--full))!important;height:auto;max-width:100vw;object-fit:contain}.show #buttons{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));right:10px;opacity:.55}.show #buttons button{background:#15171ecc;color:white;padding:8px}.show #buttons:focus-within{opacity:1}[hidden]{display:none!important}
 </style>
-<main><header><strong>MagicCam</strong><small>PREVIEW / 02</small></header>
-<section><canvas id="stage" width="480" height="600" aria-label="Effect preview. Drag to pull a frozen photograph."></canvas><article id="intro"><h1>Pull a photo<br>out of live video.</h1><p>Freeze the frame. Pinch it. Lift it away.</p><button class="mint" id="start">Start camera</button> <button id="demo">Try a demo</button></article><small id="badge" hidden></small></section>
-<p id="msg" role="status">Your footage stays on this device. No microphone or recording.</p>
-<nav><button id="live" class="mint" disabled>Back to live</button><button id="hands" disabled>Enable hands</button></nav>
-<fieldset disabled id="tools"><button id="grab">Grab photo</button><button id="freeze">Freeze</button><button id="glitch">Glitch</button><button id="room">Set room · 5s</button><button id="vanish">Disappear</button><button id="clone">Clone · 3s</button></fieldset>
-<nav><select id="cue" aria-label="Pinch action"><option value="grab">Pinch · Grab</option><option value="freeze">Pinch · Freeze</option><option value="glitch">Pinch · Glitch</option><option value="vanish">Pinch · Vanish</option></select><button id="flip" disabled>Flip</button><button id="end" disabled>Stop</button></nav>
-<p><small id="tracking">Optional hands download Google MediaPipe software and a model. Detection runs here. Touch works independently.</small></p>
-<details><summary>How to rehearse each trick</summary>
-<p><b>Grab.</b> Prop up your phone. Enable hands, show one hand, then pinch thumb and index finger near the top centre. Move slowly while pinching. Open to drop. For a stronger reveal tap Freeze first, change pose, then pinch. Alternatively drag across the picture with your finger.</p>
-<p><b>Hands.</b> Choose a pinch action above. Pinch again to undo Freeze, Glitch or Disappear. Spread thumb and finger clearly between cues. Back to live cancels any trick or countdown.</p>
-<p><b>Disappear.</b> Keep lighting steady. Set room, step away for five seconds, return and tap Disappear. A brief distortion hides the cut to a still room. Recapture after moving the phone.</p>
-<p><b>Clone.</b> Stand entirely on the left of the preview before the countdown finishes. Move to the right. Your left copy stays still. Avoid crossing the centre seam.</p>
-<p><b>Demo.</b> Practise timing with moving shapes. Hands require a real camera. Stop clears captured frames. Glitch contains rapid movement.</p></details></main>
-<video hidden muted playsinline></video>
+<main><header><strong>MagicCam</strong><small>Studio / 03</small></header>
+<section id="library"><h1>What will you make<br>them believe?</h1><p>Choose a routine to rehearse or practise one trick.</p><h3>Routines</h3><div class="tiles" id="routines"></div><h3>Single tricks</h3><div class="tiles" id="singles"></div></section>
+<section id="studio" hidden>
+<div class="lesson"><nav><button id="back">‹ Choose</button><small>02 / Practise</small></nav><h2 id="title"></h2><p id="prep"></p></div>
+<nav id="open"><button class="go" id="start">Start camera</button><button id="demo">Rehearse with shapes</button></nav><p id="alert" role="status"></p>
+<div id="active" hidden>
+<div id="view"><canvas id="stage" aria-label="Magic preview. Drag a frozen image to lift it."></canvas><div id="guide"><span id="split" hidden>Record left</span><i id="mark" hidden></i><i id="dot" hidden></i></div></div>
+<p class="lesson" id="hint" role="status"></p>
+<label class="lesson" id="alignment"><span><input type="checkbox" id="align"> Compare room edges in practice</span></label><nav id="buttons"><button class="go" id="go">Start trick</button><button id="reset">Live</button><button id="perform">Perform</button></nav>
+<div class="lesson">
+<nav style="margin-top:8px"><button id="prepare" hidden></button><button id="timer">Start in 3s</button><button id="auto" hidden>Auto pull</button></nav>
+<div id="settings"><label>Secret cue<select id="cue"><option value="none">Manual</option><option value="nose">Touch nose</option><option value="chin">Touch chin</option><option value="pinch">Pinch</option></select></label>
+<button id="cal" hidden>Mark position</button><button id="hands">Enable tracking</button><button id="arm" hidden>Arm once</button></div>
+<p id="feedback" role="status"></p><small id="stats"></small>
+<details open><summary>How to perform</summary><p id="steps"></p>
+<p>For a secret cue, select it and enable tracking. For nose or chin, tap that spot on your live image. Stay in position. Tap Arm once, show your index finger away from the spot, then touch and hold briefly. For a pinch cue, open first. Re-arm for each take.</p>
+<p>Perform hides the guides. Use the first button to start or advance. Live immediately cancels and disarms. Practise brings the guides back. Prepare the room or twin before performing.</p></details>
+<nav><button id="flip">Switch camera</button><button id="stop">Stop and clear</button></nav></div></div>
+</section><footer class="lesson"><p><small>Video stays in memory on this device. No microphone. Optional tracking downloads MediaPipe software and a hand model from jsDelivr and Google. Stop clears the session.</small></p></footer></main>
+<video muted playsinline hidden></video>
 <script>
 'use strict'
-const $=id=>document.getElementById(id),c=$('stage'),g=c.getContext('2d'),v=document.querySelector('video'),say=s=>$('msg').textContent=s
-const surface=()=>document.createElement('canvas'),raw=surface(),r=raw.getContext('2d'),mask=surface(),m=mask.getContext('2d')
-const clamp=x=>Math.max(0,Math.min(1,x)),now=()=>performance.now()
-let stream,session=0,demo=false,front=true,raf,W,H,mode,photo,room,target,card,deadline,job,begin,mirror,drag=false
-let model,enabled=false,closed=false,count=0,last=0,seen=0,point,loading=false
-function snap(source=raw){
- const a=surface();a.width=W;a.height=H;a.getContext('2d').drawImage(source,0,0);return a
+const $=id=>document.getElementById(id),c=$('stage'),g=c.getContext('2d'),v=document.querySelector('video'),now=()=>performance.now()
+const surface=(w=1,h=1)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
+const raw=surface(),r=raw.getContext('2d'),small=surface(),sc=small.getContext('2d'),layer=surface(),lg=layer.getContext('2d')
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),put=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s}
+const book={
+ breaking:['Breaking Reality','Freeze mid-sentence, pull the picture free and throw it away.','Start while moving. Pause for the freeze. Change pose behind it. Pinch near the top edge, move sideways, turn your wrist and let go. Or drag the screen. Auto pull performs the reveal for you.'],
+ act:['The Vanishing Act','A frozen moment breaks up. You vanish, then return. Needs an empty room.','Fix the phone in place. Capture the room, return and start. Hold your pose through the first second. Change pose while invisible. You return after about four seconds.'],
+ twin:['My Evil Twin','Record a moving double, answer it, then dismiss it.','Record a short wave on the left. Finish where you started for a smooth loop. Move right, start and wave back. Your twin fades after eight seconds.'],
+ tech:['Technical Difficulties','A failing picture stalls twice before you disappear. Needs an empty room.','Capture the room first. Talk and move as the picture sticks. Stop moving during the disappearance and surprise them when you return.'],
+ grab:['Grab the screen','Lift a still frame like a printed photo.','Start to freeze. Pinch or drag anywhere to lift. Move, tilt your wrist or move closer to resize. Open to release. Flick sideways before release to throw.'],
+ freeze:['Freeze','Hold a perfect still while you move.','Start to freeze instantly. Change pose. Tap Resume to rejoin the live picture.'],
+ vanish:['Disappear','Step out of reality and return on cue.','Set the phone down. Capture an empty room and return. Keep the outer edges clear. Start to disappear. Tap Reappear to return.'],
+ glitch:['Glitch','A short burst of broken signal.','Keep talking as the picture judders. Normal video returns automatically. Contains rapid movement.'],
+ clone:['Clone','Act opposite a moving copy on the left.','Record on the left for three seconds. Move right before starting playback. Keep clear of the middle. Tap Dismiss to fade the copy.']
 }
-function setMode(name,message){
- mode=name;begin=now();job=null;drag=false;card=null;photo=null
- $('badge').textContent=name.toUpperCase()
- for(const id of ['grab','freeze','glitch','vanish','clone'])$(id).setAttribute('aria-pressed',String(name===id))
- say(message)
+let choice='breaking',W=480,H=600,stream,demo=false,front=true,epoch=0,raf,show=false
+let state='idle',since=0,room,still,clips=[],pending=[],card,drag=false,armed=false,anchor,marking=false
+let model,loading=false,enabled=false,last=0,seen=0,hand,closed=false,neutral=false,hold=0,hits=0,delay=0,frames=0,stamp=0,fps=0,lastVideo=-1
+const grab=()=>['breaking','grab'].includes(choice),twin=()=>['clone','twin'].includes(choice),empty=()=>['act','tech','vanish'].includes(choice)
+const active=()=>demo||!!stream,ready=()=>empty()?!!room:twin()?!!clips.length:true
+function choose(id){
+ choice=id;$('library').hidden=true;$('studio').hidden=false
+ put('title',book[id][0]);put('prep',book[id][1]);put('steps',book[id][2])
+ $('alignment').hidden=!empty();$('align').checked=false;$('prepare').hidden=!(empty()||twin());put('prepare',empty()?'Capture room · 5s':'Record left · 3s')
+ $('auto').hidden=!grab();$('split').hidden=!twin();window.scrollTo(0,0)
 }
-function live(){setMode('live','Drag the picture or pinch with hands enabled. Freeze first for a surprise reveal.')}
+Object.entries(book).forEach(([id,[name,desc]],i)=>{
+ const button=document.createElement('button');button.id=id;button.textContent=name
+ const sub=document.createElement('small');sub.textContent=desc;button.append(sub)
+ button.onclick=()=>choose(id);$(i<4?'routines':'singles').append(button)
+})
+function snap(src=raw,w=W,h=H){const a=surface(w,h);a.getContext('2d').drawImage(src,0,0,w,h);return a}
+function gate(){neutral=false;hold=hits=0;closed=false;hand=null;$('dot').hidden=true}
+function change(s,message,t=now()){
+ autoAt=0;state=s;since=t;armed=false;marking=false;gate();put('hint',message);$('mark').hidden=!anchor||s!=='idle'
+ put('go',({idle:'Start',frozen:grab()?'Auto pull':'Resume',gone:'Reappear',copy:'Dismiss',moving:'Release'})[s]||'Cancel')
+ put('arm','Arm once');$('arm').disabled=s!=='idle'||!enabled||!ready()
+ $('go').disabled=s==='idle'&&!ready();$('timer').disabled=!ready()||s!=='idle'
+ if(enabled)put('feedback','Tracking ready. Arm a cue or use the buttons.')
+}
+function reset(message){
+ card=still=null;pending=[];drag=false
+ change('idle',message||(!ready()?(empty()?'First capture the empty room. Keep the phone still.':'First record your double in the left half.'):'Ready. Start now, use the timer or arm a secret cue.'))
+}
+function perform(on){
+ if(on&&!ready()){put('hint','Complete the preparation first.');return}
+ show=on;document.body.classList.toggle('show',on);put('perform',on?'Practise':'Perform')
+ if(on)document.documentElement.requestFullscreen?.().catch(()=>{})
+ else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+}
 function size(w,h){
- W=c.width=raw.width=mask.width=w;H=c.height=raw.height=mask.height=h
- c.style.width='min(100%, '+43*w/h+'svh)';c.style.height='auto'
- mirror=front;room=null;target=null;live()
+ W=w;H=h;for(const a of [c,raw,layer]){a.width=w;a.height=h}
+ const k=Math.min(1,384/Math.max(w,h));small.width=Math.round(w*k);small.height=Math.round(h*k)
+ c.style.setProperty('--full',100*w/h+'dvh');c.style.width='min(100%, '+44*w/h+'svh)';room=anchor=null;clips=[];$('mark').hidden=true;reset()
 }
-function controls(on){
- $('intro').hidden=on;$('badge').hidden=!on
- for(const id of ['live','tools','end'])$(id).disabled=!on
- $('flip').disabled=$('hands').disabled=!on||demo
-}
-function resetHands(){
- enabled=closed=false;count=0;point=null;$('hands').textContent='Enable hands';$('hands').setAttribute('aria-pressed','false')
-}
-function stopAll(){
- session++;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;demo=false
- resetHands();model?.close();model=null;controls(false);size(480,600)
- $('tracking').textContent='Optional hands download MediaPipe software and a model. Camera processing stays on this device.'
- say('Camera off. Captured frames cleared.')
+function stop(){
+ epoch++;cancelAnimationFrame(raf);stream?.getTracks().forEach(x=>x.stop());stream=null;v.srcObject=null;demo=false
+ if(show)perform(false)
+ model?.close();model=null;enabled=false;delay=frames=fps=last=0;lastVideo=-1
+ $('cue').value='none';cueChanged();size(480,600);$('active').hidden=true;$('open').hidden=false
+ put('hands','Enable tracking');put('feedback','');put('stats','');put('alert','')
 }
 async function start(fake){
- stopAll();const ticket=session;demo=fake
+ stop();const ticket=epoch;demo=fake
  try{
  if(!fake){
- say('Waiting for camera access…')
- const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:960},height:{ideal:720}}})
- if(ticket!==session){s.getTracks().forEach(t=>t.stop());return}
- stream=s;v.srcObject=s;s.getVideoTracks()[0].onended=()=>{if(ticket===session)stopAll()}
- await v.play();if(ticket!==session)return
+ put('alert','Waiting for camera permission…')
+ const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:960},height:{ideal:720},frameRate:{ideal:30,max:30}}})
+ if(ticket!==epoch){s.getTracks().forEach(x=>x.stop());return}
+ stream=s;v.srcObject=s;s.getVideoTracks()[0].onended=()=>{if(ticket===epoch){stop();put('alert','Camera disconnected. Start again.')}}
+ await v.play();if(ticket!==epoch)return
  }
- size(fake?480:v.videoWidth,fake?600:v.videoHeight);controls(true);frame(now())
- }catch(e){if(ticket===session){stopAll();say(e.name==='NotAllowedError'?'Allow camera access in site settings and retry, or try the demo.':'Camera unavailable. Check the camera or try the demo.')}}
-}
-function action(id){
- if(id==='live'||(mode===id&&id!=='grab'))return live()
- if(id==='room'||id==='clone'){
- live();job=id;deadline=now()+(id==='room'?5000:3000);return
- }
- if(id==='vanish'&&!room){say('Tap Set room first and step out of view.');return}
- const still=mode==='freeze'?photo:snap()
- if(id==='grab'){setMode(id,'Drag anywhere or pinch to lift the frozen frame. Release to drop.');photo=still}
- if(id==='freeze'){setMode(id,'Frozen. Change pose, then drag or pinch to pull the picture away.');photo=still}
- if(id==='glitch')setMode(id,'Signal breaking up. Tap Back to live for a clean cut.')
- if(id==='vanish'){setMode(id,'Room held. Return to position before going live.');photo=room}
-}
-function lift(x,y){
- const still=['freeze','grab'].includes(mode)?photo:snap()
- setMode('grab','Move the picture. Release to drop it.')
- photo=still;target={x,y};card={x,y,ax:x,ay:y,born:now(),drop:null,tilt:0}
-}
-function release(){if(card&&card.drop===null)card.drop=now()}
-function drawCard(t){
- const a=card,d=a.drop===null?0:Math.max(0,(t-a.drop)/420)
- if(d>=1){live();return}
- const k=1-Math.pow(1-clamp((t-a.born)/360),3),s=1-.59*k
- a.tilt+=(Math.max(-.22,Math.min(.22,(target.x-a.x)*1.7))+.045-a.tilt)*.2
- a.x+=(target.x-a.x)*.46;a.y+=(target.y-a.y)*.46
- g.save();g.translate(a.x*W,(a.y+1.7*d*d)*H);g.rotate(a.tilt*k+d*.55);g.scale(s,s)
- g.translate(-a.ax*W,-a.ay*H)
- const p=W*.027*k
- g.shadowColor='#0009';g.shadowBlur=W*.06*k;g.shadowOffsetY=W*.05*k
- g.fillStyle='#fffaf0';g.fillRect(-p,-p,W+2*p,H+4*p);g.shadowColor='transparent';g.drawImage(photo,0,0)
- const sheen=g.createLinearGradient(0,0,W,H);sheen.addColorStop(0,'#ffffff30');sheen.addColorStop(.55,'#ffffff00');g.fillStyle=sheen;g.fillRect(0,0,W,H);g.restore()
-}
-function distort(t){
- const beat=Math.floor(t/85),power=.22+.78*Math.pow(Math.sin(beat*.31),6)
- for(let i=1;i<18;i++){
- const y=Math.floor(H*(.5+.49*Math.sin(beat*13+i*72))),h=Math.min(H-y,2+H*.06*(i%4)/3)
- const dx=W*power*.14*Math.sin(i*beat+2)
- g.drawImage(c,0,y,W,h,dx,y,W,h)
- g.fillStyle=i%2?'#10e8ee35':'#ff228840';g.fillRect(0,y,W,2)
- }
- g.fillStyle='#0002';for(let y=0;y<H;y+=5)g.fillRect(0,y,W,1)
+ size(fake?480:v.videoWidth,fake?600:v.videoHeight)
+ $('open').hidden=true;$('active').hidden=false;$('flip').disabled=fake
+ put('alert',fake?'Moving shapes demo. Use touch or Auto pull.':'')
+ stamp=now();frame(stamp);$('view').scrollIntoView({block:'start'})
+ }catch(e){if(ticket===epoch){stop();put('alert',e.name==='NotAllowedError'?'Allow camera access in site settings and retry.':'Camera unavailable. Retry or rehearse with shapes.')}}
 }
 function source(t){
  if(demo){
- r.fillStyle='#292448';r.fillRect(0,0,W,H)
- for(let i=0;i<2;i++){r.fillStyle=i?'#b69afa':'#98f5ce';r.beginPath();r.arc(W*(.25+i*.5),H*(.5+.25*Math.sin(t/630+i*2)),W*.17,0,7);r.fill()}
+ r.fillStyle='#25233a';r.fillRect(0,0,W,H)
+ if(state==='room')return
+ for(let i=0;i<2;i++){r.fillStyle=i?'#c6acff':'#99f2cd';r.beginPath();r.arc(W*(.25+i*.5),H*(.48+.23*Math.sin(t/520+i*2)),W*.16,0,7);r.fill()}
  return
  }
- if(v.videoWidth!==W||v.videoHeight!==H)size(v.videoWidth,v.videoHeight)
- r.save();if(mirror){r.translate(W,0);r.scale(-1,1)}r.drawImage(v,0,0,W,H);r.restore()
+ if(W!==v.videoWidth||H!==v.videoHeight)size(v.videoWidth,v.videoHeight)
+ r.save();if(front){r.translate(W,0);r.scale(-1,1)}r.drawImage(v,0,0);r.restore()
 }
-function frame(t){
- raf=requestAnimationFrame(frame)
- if(!demo&&(!stream||v.readyState<2))return
- source(t)
- if(job){
- const left=Math.ceil((deadline-t)/1000)
- if(left>0)say((job==='room'?'Step out of view · ':'Pose on the left · ')+left)
- else if(job==='room'){room=snap();job=null;say('Room saved. Step back in and choose Disappear.')}
- else{setMode('clone','Move right. Keep both copies clear of the middle.');photo=snap()
- m.clearRect(0,0,W,H);m.drawImage(photo,0,0);m.globalCompositeOperation='destination-in'
- const fade=m.createLinearGradient(W*.47,0,W*.53,0);fade.addColorStop(0,'black');fade.addColorStop(1,'transparent');m.fillStyle=fade;m.fillRect(0,0,W,H);m.globalCompositeOperation='source-over'}
+function prepare(){
+ reset();change(empty()?'room':'pose',empty()?'Leave the frame.':'Stand left of the guide.')
+}
+function fire(t=now()){
+ if(!ready()&&state==='idle')return
+ if(state==='frozen'&&grab())return lift(.5,.2,true,t)
+ if(state==='moving')return release(t)
+ if(state==='copy'){playAt=since;return change('fade','Your twin fades.',t)}
+ if(state==='gone')return change('return','Coming back…',t)
+ if(state!=='idle')return reset()
+ still=snap()
+ if(choice==='breaking'&&(!enabled||demo)){change('frozen','Drag now or wait two seconds for an automatic pull.',t);autoAt=t+2000;return}
+ if(grab()||choice==='freeze')change('frozen',grab()?'Change pose. Pinch, drag the picture or use Auto pull.':'Frozen. Tap Resume to return.',t)
+ else if(twin())change('copy','Stay right and interact with your double.',t)
+ else if(choice==='vanish')change('gone','Invisible. Tap Reappear when ready.',t)
+ else change('sequence','Keep moving naturally.',t)
+}
+function lift(x,y,auto=false,t=now()){
+ if(!still)still=snap()
+ const p=hand
+ change('moving','Move the picture. Open your fingers or let go to throw.',t)
+ card={x,y,ax:x,ay:y,auto,angle:0,scale:1,dx:0,dy:0,last:t,origin:p,drop:null}
+}
+function move(x,y,t){
+ const a=card;if(!a||a.drop!==null)return
+ const dt=Math.max(12,t-a.last)
+ a.dx=clamp((x-a.x)/dt,-.004,.004);a.dy=clamp((y-a.y)/dt,-.003,.003)
+ a.x=x;a.y=y;a.last=t
+}
+function release(t=now()){
+ if(!card||card.drop!==null)return
+ if(t-card.last>140)card.dx=card.dy=0
+ card.drop=t;drag=false
+}
+function drawCard(t){
+ const a=card,age=t-since,k=1-(1-clamp(age/235))**3
+ if(a.auto&&a.drop===null){
+ move(.5+.26*Math.sin(age/480),.2+.28*clamp(age/700),t);a.angle=.21*Math.sin(age/340)
+ if(age>1450){a.dx=-.002;release(t)}
  }
- if(enabled&&t-last>80){last=t;track(t)}
+ const d=a.drop===null?0:Math.max(0,t-a.drop)
+ if(d>510)return reset()
+ const s=1+(.43*a.scale-1)*k
+ g.save();g.translate((a.x+a.dx*d)*W,(a.y+a.dy*d+2*(d/460)**2)*H)
+ g.rotate(a.angle*k+d*(a.dx<0?-.002:.002));g.transform(s,0,.15*Math.sin(a.angle)*s,s*(1-.09*Math.abs(a.angle)),0,0)
+ g.translate(-a.ax*W,-a.ay*H)
+ const pad=W*.024*k;g.shadowColor='#0009';g.shadowBlur=W*.045*k;g.shadowOffsetY=W*.04*k
+ g.fillStyle='#fff9eb';g.fillRect(-pad,-pad,W+2*pad,H+4*pad);g.shadowColor='transparent';g.drawImage(still,0,0)
+ const gloss=g.createLinearGradient(0,0,W,H);gloss.addColorStop(0,'#ffffff32');gloss.addColorStop(.6,'#ffffff00');g.fillStyle=gloss;g.fillRect(0,0,W,H);g.restore()
+ if(hand&&closed&&!drag&&!d&&!a.auto)drawGrip()
+}
+function drawGrip(){
+ {
+ g.save();g.beginPath()
+ for(const i of [3,4,7,8]){const p=hand.points[i],radius=hand.span*(i<5?.17:.13);g.moveTo(p.x*W+radius,p.y*H);g.arc(p.x*W,p.y*H,radius,0,7)}
+ g.clip();g.drawImage(raw,0,0);g.restore()
+ }
+}
+function glitch(t){
+ const beat=Math.floor(t/91),power=.15+.85*Math.sin(beat*2.3)**6
+ for(let i=1;i<=7;i++){
+ const y=H*(.46+.45*Math.sin(beat*11+i*3.9)),h=Math.min(H-y,H*(i===2?.09:.016))
+ g.drawImage(c,0,y,W,h,W*.066*power*Math.sin(i+beat),y,W,h)
+ if(i%3===0){g.fillStyle='#6bdcd729';g.fillRect(0,y,W,2)}
+ }
+}
+function blend(src,opacity=1){g.globalAlpha=clamp(opacity);g.drawImage(src,0,0,W,H);g.globalAlpha=1}
+function double(t,alpha){
+ const a=clips[Math.floor(t/100)%clips.length]
+ lg.clearRect(0,0,W,H);lg.drawImage(a,0,0,W*.54,H)
+ lg.globalCompositeOperation='destination-in'
+ const grad=lg.createLinearGradient(.46*W,0,.54*W,0);grad.addColorStop(0,'black');grad.addColorStop(1,'transparent')
+ lg.fillStyle=grad;lg.fillRect(0,0,W,H);lg.globalCompositeOperation='source-over';blend(layer,alpha)
+}
+let playAt=0,autoAt=0
+function render(t){
+ const age=Math.max(0,t-since),left=n=>Math.ceil((n-age)/1000)
  g.drawImage(raw,0,0)
- if(card){drawCard(t);if(card&&closed&&point&&!drag&&card.drop===null){g.save();g.beginPath();g.arc(point.thumb.x*W,point.thumb.y*H,point.radius,0,7);g.clip();g.drawImage(raw,0,0);g.restore()}}
- else if(mode==='clone')g.drawImage(mask,0,0)
- else if(photo){g.globalAlpha=mode==='vanish'?clamp((t-begin)/140):1;g.drawImage(photo,0,0);g.globalAlpha=1}
- if(mode==='glitch'||(mode==='vanish'&&t-begin<185))distort(t)
+ switch(state){
+ case 'timer':if(age>=3000){reset();fire(t)}else put('hint','Starting in '+left(3000));break
+ case 'room':if(age>=5000){room=snap();reset('Room saved. Return to your mark. Check the edges below.')}else put('hint','Step out of view · '+left(5000));break
+ case 'pose':if(age>=3000)change('record','Wave on the left.',t);else put('hint','Stand left · recording in '+left(3000));break
+ case 'record':{
+ if(pending.length<30&&age>=pending.length*100){
+ const a=surface(Math.max(1,Math.round(320*W/H*.54)),320)
+ a.getContext('2d').drawImage(raw,0,0,W*.54,H,0,0,a.width,a.height);pending.push(a)
+ }
+ put('hint','Recording left · '+left(3000))
+ if(age>=3000){clips=pending;reset('Move right. Start playback when ready.')}
+ break}
+ case 'idle':
+ if(room&&!show&&$('align').checked)blend(room,.36)
+ break
+ case 'copy':playAt=since;double(age,age/180);if(choice==='twin'&&age>=8000)change('fade','Your twin fades.',t);break
+ case 'fade':if(age>=320)reset();else double(t-playAt,1-age/320);break
+ case 'frozen':blend(still);if(grab()&&hand)drawGrip();if(autoAt&&t>=autoAt)lift(.5,.2,true,t);break
+ case 'moving':drawCard(t);break
+ case 'gone':blend(room,age/100);if(age<140)glitch(t);break
+ case 'return':if(age>=130)reset();else{blend(room,1-age/130);glitch(t)}break
+ case 'sequence':{
+ if(choice==='glitch'){if(age>1350)return reset();if(age<200||age>780&&age<920)blend(still);glitch(t);break}
+ const tech=choice==='tech',cut=tech?2350:1050,end=cut+3000
+ if(age>=end+150)return reset()
+ if(age<cut){
+ if(!tech||age<650||age>1450)blend(still)
+ if(tech||age>780)glitch(t)
+ put('hint','Hold the surprise. The picture is about to break.')
+ }else{
+ blend(room,Math.min((age-cut)/95,(end+150-age)/130))
+ if(age<cut+145||age>end)glitch(t)
+ put('hint','Change pose. You return in '+Math.max(0,left(end)))
+ }
+ break}
+ }
 }
 const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
 async function hands(){
- if(enabled){release();resetHands();$('tracking').textContent='Hands paused. Touch controls remain active.';return}
- if(loading)return
- const ticket=session;loading=true;$('tracking').textContent='Loading hand tracking… Touch still works.'
+ if(enabled){enabled=armed=false;release();gate();put('hands','Enable tracking');put('feedback','Tracking paused.');cueChanged();return}
+ if(loading){put('feedback','Previous download finishing. Retry shortly.');return}
+ const ticket=epoch;loading=true;put('feedback','Loading local hand tracking…')
  try{
  if(!model){
  const {FilesetResolver,HandLandmarker}=await import(base+'/vision_bundle.mjs')
  const files=await FilesetResolver.forVisionTasks(base+'/wasm')
  const next=await HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:1})
- if(ticket!==session){next.close();return}model=next
+ if(ticket!==epoch){next.close();return}model=next
  }
- enabled=true;$('hands').textContent='Pause hands';$('hands').setAttribute('aria-pressed','true')
- $('tracking').textContent='Show one hand to the camera.'
- }catch{if(ticket===session)$('tracking').textContent='Hands could not load. Check your connection and retry, or drag by touch.'}
+ sc.drawImage(raw,0,0,small.width,small.height);model.detectForVideo(small,now())
+ enabled=true;put('hands','Pause tracking');cueChanged()
+ put('feedback',demo?'Model loaded and ran on shapes. Use the camera for gestures.':'Tracking ready. Choose and arm a cue, or start a photo trick to pinch.')
+ }catch(e){if(ticket===epoch){model?.close();model=null;put('feedback','Could not initialise tracking. Retry online or use touch and timing.')}}
  finally{loading=false}
 }
+function cueChanged(){
+ armed=false;gate();anchor=null;marking=['nose','chin'].includes($('cue').value)
+ $('cal').hidden=!marking;$('mark').hidden=true;$('arm').hidden=$('cue').value==='none'
+ $('arm').disabled=!enabled||!ready()||state!=='idle';put('arm','Arm once')
+ if(marking)put('feedback','Tap your '+$('cue').value+' on the live picture to set the target.')
+}
+function place(id,p){$(id).style.left=p.x*100+'%';$(id).style.top=p.y*100+'%';$(id).hidden=false}
+function arm(){
+ if(!enabled)return; if(armed){reset();return}
+ if($('cue').value!=='pinch'&&!anchor){marking=true;put('feedback','Tap your '+$('cue').value+' in the picture first.');return}
+ gate();armed=true;marking=false;put('arm','Disarm');put('feedback','Show an open hand away from the target first.')
+}
 function gesture(p,t){
- if(drag||job)return
  if(!p){
- if(t-seen>340){if(closed)release();closed=false;count=0;point=null;$('tracking').textContent='Looking for one hand…'}
+ hits=hold=0;$('dot').hidden=true
+ if(t-seen>230){if(closed)release(t);gate();put('feedback','Hand lost. Show your whole hand in better light.')}
  return
  }
+ if(t-seen>400){if(closed)release(t);gate()}
  seen=t
- const dist=(a,b)=>Math.hypot((p[a].x-p[b].x)*W,(p[a].y-p[b].y)*H)
- const ratio=dist(4,8)/Math.max(1,dist(5,17))
- point={x:(p[4].x+p[8].x)/2,y:(p[4].y+p[8].y)/2,thumb:p[4],radius:dist(5,17)*.14}
- if(closed){
- if(ratio>.57){release();closed=false;count=0}
- else if(card)target=point
- }else{
- count=ratio<.32?count+1:0
- if(count>=2){closed=true;const id=$('cue').value;if(id==='grab')lift(point.x,point.y);else action(id)}
+ const dist=(a,b)=>Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)
+ const span=Math.max(1,dist(p[5],p[17])),ratio=dist(p[4],p[8])/span
+ const angle=Math.atan2((p[5].y-p[17].y)*H,(p[5].x-p[17].x)*W)
+ const q={x:(p[4].x+p[8].x)/2,y:(p[4].y+p[8].y)/2,angle,span,points:p}
+ hand=q
+ if(armed){
+ const pinch=$('cue').value==='pinch',distance=pinch?ratio:dist(p[8],anchor)/Math.min(W,H)
+ place('dot',pinch?q:p[8])
+ if(distance>(pinch?.62:.14)){neutral=true;hits=hold=0;put('feedback','Ready. '+(pinch?'Pinch now.':'Touch the marked spot briefly.'));return}
+ if(!neutral){put('feedback','Move clear or open your hand first.');return}
+ if(distance>(pinch?.35:.085)){hold=hits=0;return}
+ if(!hits)hold=t
+ hits++;put('feedback','Hold…')
+ if(hits>=2&&t-hold>=(pinch?65:220))fire(t)
+ return
  }
- $('tracking').textContent=closed?'Pinch detected. Open your fingers to release.':'Hand found. Pinch thumb and index finger.'
+ place('dot',q)
+ if(card&&card.drop!==null)return
+ if(!neutral&&ratio>.53)neutral=true
+ if(closed){
+ if(ratio>.58){closed=false;release(t);return}
+ if(card&&card.origin){
+ move(q.x,q.y,t)
+ const diff=angle-card.origin.angle
+ card.angle=clamp(Math.atan2(Math.sin(diff),Math.cos(diff)),-.78,.78)
+ card.scale=clamp(span/card.origin.span,.72,1.48)
+ }
+ }else if(neutral&&ratio<.36){
+ lift(q.x,q.y,false,t);hand=q;closed=true;neutral=true
+ }else put('feedback',neutral?'Pinch to lift. The green dot marks your grip.':'Spread thumb and finger before pinching.')
 }
-function track(t){
- try{gesture(model.detectForVideo(raw,t).landmarks[0],t)}
- catch{release();resetHands();$('tracking').textContent='Tracking interrupted. Retry or use touch.'}
+function frame(t){
+ raf=requestAnimationFrame(frame)
+ if(document.hidden||!demo&&(!stream||v.readyState<2))return
+ source(t)
+ const need=enabled&&!demo&&!drag&&(armed||grab()&&(state==='frozen'||state==='moving'&&card&&!card.auto&&card.drop===null))
+ if(need&&t-last>=32&&v.currentTime!==lastVideo){
+ last=t;lastVideo=v.currentTime
+ try{
+ const begin=now();sc.drawImage(raw,0,0,small.width,small.height)
+ const result=model.detectForVideo(small,begin);delay=now()-begin
+ gesture(result.landmarks[0],t)
+ }catch{enabled=armed=false;release();gate();put('hands','Enable tracking');put('feedback','Tracking stopped. Retry or use touch.')}
+ }
+ render(t);frames++
+ if(t-stamp>=1000){fps=Math.round(frames*1000/(t-stamp));frames=0;stamp=t
+ put('stats',fps+' render frames/s · '+(need&&delay?delay.toFixed(1)+' ms last hand inference':'Tracking idle'))}
 }
-function pos(e){const b=c.getBoundingClientRect();return{x:clamp((e.clientX-b.left)/b.width),y:clamp((e.clientY-b.top)/b.height)}}
-c.onpointerdown=e=>{if(!(stream||demo)||!e.isPrimary)return;c.setPointerCapture(e.pointerId);const p=pos(e);lift(p.x,p.y);drag=true}
-c.onpointermove=e=>{if(drag&&e.isPrimary)target=pos(e)}
-c.onlostpointercapture=e=>{if(drag&&e.isPrimary){drag=false;release()}}
+function position(e){const b=c.getBoundingClientRect();return{x:clamp((e.clientX-b.left)/b.width),y:clamp((e.clientY-b.top)/b.height)}}
+c.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ const q=position(e)
+ if(marking&&!show&&state==='idle'){
+ anchor=q;marking=false;place('mark',q)
+ $('mark').style.width=17*Math.min(W,H)/W+'%';$('mark').style.height=17*Math.min(W,H)/H+'%'
+ put('feedback','Target saved. Keep your head here. Enable tracking and arm once.');return
+ }
+ if(grab()&&['idle','frozen'].includes(state)){c.setPointerCapture(e.pointerId);hand=null;lift(q.x,q.y);drag=true}
+}
+c.onpointermove=e=>{if(drag&&e.isPrimary){const q=position(e);move(q.x,q.y,now());card.angle=clamp(card.dx*90,-.32,.32)}}
+c.onlostpointercapture=e=>{if(drag&&e.isPrimary)release()}
 $('start').onclick=()=>start(false);$('demo').onclick=()=>start(true)
-$('end').onclick=stopAll;$('flip').onclick=()=>{front=!front;start(false)}
-$('hands').onclick=hands
-for(const id of ['grab','freeze','glitch','room','vanish','clone','live'])$(id).onclick=()=>action(id)
-window.addEventListener('pagehide',stopAll)
+$('back').onclick=()=>{stop();$('studio').hidden=true;$('library').hidden=false}
+$('stop').onclick=stop;$('flip').onclick=()=>{front=!front;start(false)}
+$('perform').onclick=()=>perform(!show);$('go').onclick=()=>fire();$('reset').onclick=()=>{$('align').checked=false;reset()}
+$('prepare').onclick=prepare;$('timer').onclick=()=>change('timer','Get ready…')
+$('auto').onclick=()=>{reset();still=snap();lift(.5,.2,true)}
+$('cue').onchange=cueChanged;$('cal').onclick=()=>{reset();cueChanged()}
+$('hands').onclick=hands;$('arm').onclick=arm
+document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()})
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&show)perform(false)})
+window.addEventListener('pagehide',stop)
 </script></html>
